@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<use>
+		<flag name="dlbridge">Load <pkg>x11-drivers/dlbridge</pkg>'s replacement libevdi instead of
+			<pkg>x11-drivers/evdi</pkg>: the screens are driven by dlbridge clients, not the desktop</flag>
+	</use>
+</pkgmetadata>

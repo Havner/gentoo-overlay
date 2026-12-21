@@ -1,0 +1,37 @@
+Return the layer's own hooks from vkGetInstanceProcAddr also for VK_NULL_HANDLE.
+vkBasalt fetches vkCreateDevice with gipa(VK_NULL_HANDLE, ...) and calls the
+returned nullptr when stacked above lsfg-vk: crash in vkCreateDevice.
+
+diff -ru a/lsfg-vk-layer/src/layer.cpp b/lsfg-vk-layer/src/layer.cpp
+--- a/lsfg-vk-layer/src/layer.cpp	2026-12-22 00:31:16.395711719 +0100
++++ b/lsfg-vk-layer/src/layer.cpp	2026-12-22 00:31:16.405881470 +0100
+@@ -192,6 +192,17 @@
+             return reinterpret_cast<PFN_vkVoidFunction>(myvkCreateInstance);
+         }
+ 
++        // Functions hooked by this layer, also when queried without an instance:
++        // layers above (e.g. vkBasalt) fetch vkCreateDevice with VK_NULL_HANDLE
++        {
++            const std::shared_lock<std::shared_mutex> lock(global->mutex);
++
++            const auto funcIt{global->funcMap.find(view)};
++            if (funcIt != global->funcMap.end()) {
++                return funcIt->second;
++            }
++        }
++
+         if (!instance) {
+             return nullptr; // Unable to query next layer without instance
+         }
+@@ -206,11 +217,6 @@
+                 return nullptr;
+             }
+ 
+-            const auto funcIt{global->funcMap.find(view)};
+-            if (funcIt != global->funcMap.end()) {
+-                return funcIt->second;
+-            }
+-
+             GetInstanceProcAddr = it->second->GetInstanceProcAddr;
+         }
+ 

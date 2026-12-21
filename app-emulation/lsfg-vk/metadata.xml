@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM 'https://www.gentoo.org/dtd/metadata.dtd'>
+<pkgmetadata>
+    <upstream>
+        <remote-id type="codeberg">PancakeTAS/lsfg-vk</remote-id>
+    </upstream>
+    <use>
+        <flag name="cli">Build lsfg-vk-cli (healthcheck, benchmark, validation)</flag>
+        <flag name="gui">Build lsfg-vk-ui, the Qt6 configuration editor</flag>
+    </use>
+</pkgmetadata>

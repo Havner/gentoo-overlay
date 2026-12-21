@@ -1,0 +1,70 @@
+Keep implicit layers (vkBasalt above all) out of lsfg-vk's private instance.
+vkBasalt holds its global std::mutex while calling vkCreateSwapchainKHR down into
+lsfg-vk; lsfg-vk creates its private instance from there, the loader loads
+vkBasalt into it again and vkBasalt deadlocks on its own mutex (game hangs).
+
+diff -ru a/lsfg-vk-layer/src/wrapper.cpp b/lsfg-vk-layer/src/wrapper.cpp
+--- a/lsfg-vk-layer/src/wrapper.cpp	2026-12-22 00:45:11.051729395 +0100
++++ b/lsfg-vk-layer/src/wrapper.cpp	2026-12-22 00:45:11.063513812 +0100
+@@ -7,6 +7,7 @@
+ #include "lsfg-vk-utils/config.hpp"
+ #include "lsfg-vk/lsfgvk.hpp"
+ 
++#include <cstdlib>
+ #include <algorithm>
+ #include <cstdint>
+ #include <filesystem>
+@@ -76,6 +77,31 @@
+     }
+ }
+ 
++namespace {
++    /// Set an environment variable for the current scope, restoring the old value after
++    class ScopedEnv {
++    public:
++        ScopedEnv(const char* name, const char* value) : m_name(name) {
++            if (const char* old = std::getenv(name)) // NOLINT (concurrency-mt-unsafe)
++                this->m_old = old;
++            setenv(name, value, 1); // NOLINT (broken IWYU)
++        }
++        ~ScopedEnv() {
++            if (this->m_old)
++                setenv(this->m_name, this->m_old->c_str(), 1); // NOLINT (broken IWYU)
++            else
++                unsetenv(this->m_name); // NOLINT (broken IWYU)
++        }
++        ScopedEnv(const ScopedEnv&) = delete;
++        ScopedEnv& operator=(const ScopedEnv&) = delete;
++        ScopedEnv(ScopedEnv&&) = delete;
++        ScopedEnv& operator=(ScopedEnv&&) = delete;
++    private:
++        const char* m_name;
++        std::optional<std::string> m_old;
++    };
++}
++
+ InstanceWrapper::InstanceWrapper(
+     const vk::detail::DispatchLoaderDynamic& dld,
+     const vk::Device& device,
+@@ -84,7 +110,12 @@
+ ) : m_dld(dld), m_device(device), m_physdev(physdev) {
+     // Setup lazy initializer for lsfg-vk instance creation
+     this->m_lazyInitializer = [dld, physdev, config, this] {
+-        setenv("DISABLE_LSFGVK", "1", 1); // NOLINT (broken IWYU)
++        // Keep implicit layers out of the private instance. vkBasalt in particular
++        // holds a global non-recursive mutex while calling vkCreateSwapchainKHR down
++        // into this layer; loading it again here deadlocks on that mutex.
++        const ScopedEnv disableSelf{"DISABLE_LSFGVK", "1"};
++        const ScopedEnv disableVkBasalt{"DISABLE_VKBASALT", "1"};
++        const ScopedEnv disableImplicit{"VK_LOADER_LAYERS_DISABLE", "~implicit~"};
+ 
+         std::filesystem::path dllPath{""};
+         if (const auto configDllPath = config.dll)
+@@ -105,7 +136,6 @@
+             }
+         );
+ 
+-        unsetenv("DISABLE_LSFGVK"); // NOLINT (broken IWYU)
+     };
+ }
+ 
