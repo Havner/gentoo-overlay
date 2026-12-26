@@ -3,7 +3,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{11,12,13,14} )
+PYTHON_COMPAT=( python3_{12,13,14,15} )
 
 inherit gnome2-utils meson python-single-r1 xdg
 
@@ -27,8 +27,9 @@ RDEPEND="
 	dev-libs/glib:2
 	>=dev-libs/libportal-0.7[gtk,introspection]
 	>=gui-libs/gtk-4.12:4[introspection]
-	>=gui-libs/libadwaita-1.5[introspection]
+	>=gui-libs/libadwaita-1.8[introspection]
 	gui-libs/gtksourceview:5[introspection]
+	media-libs/glycin:2[gtk,introspection]
 	$(python_gen_cond_dep '
 		>=dev-python/pygobject-3.48[${PYTHON_USEDEP}]
 		dev-python/pillow[${PYTHON_USEDEP},webp,avif,jpeg,tiff]
