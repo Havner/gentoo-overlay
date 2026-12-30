@@ -2,8 +2,8 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
 	<upstream>
-		<bugs-to>https://github.com/StarTuz/linuxtrack-Qt6-Wayland/issues</bugs-to>
-		<remote-id type="github">Havner/linuxtrack-Qt6-Wayland</remote-id>
+		<bugs-to>https://github.com/Havner/linuxtrack-ng/issues</bugs-to>
+		<remote-id type="github">Havner/linuxtrack-ng</remote-id>
 	</upstream>
 	<use>
 		<flag name="winebridge">Build the Wine/Proton bridge (NPClient DLLs) for Windows games running under Wine or Proton</flag>

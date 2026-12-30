@@ -5,10 +5,10 @@ EAPI=8
 
 inherit cmake git-r3 udev xdg
 
-DESCRIPTION="Modernized fork of Linuxtrack headtracking software (havner's branch)"
-HOMEPAGE="https://github.com/Havner/linuxtrack-Qt6-Wayland"
-EGIT_REPO_URI="https://github.com/Havner/linuxtrack-Qt6-Wayland.git"
-EGIT_BRANCH="improvements"
+DESCRIPTION="Linuxtrack headtracking fork (from linuxtrack-qt6-wayland)"
+HOMEPAGE="https://github.com/Havner/linuxtrack-ng"
+EGIT_REPO_URI="https://github.com/Havner/linuxtrack-ng.git"
+EGIT_BRANCH="main"
 
 LICENSE="MIT"
 SLOT="0"
@@ -16,7 +16,12 @@ IUSE="+winebridge"
 
 # glib: ltr_hotkeyd's Wayland backend (GlobalShortcuts portal over gio).
 # qttools[assistant]: Qt6::Help for the GUI's help viewer.
+# opencv[contrib,contribdnn]: the face tracker uses objdetect/face.hpp
+# (FaceDetectorYN), which needs the dnn module; the opencv ebuild doesn't
+# enforce contrib for contribdnn itself.
+# Blocker: same files as guru's linuxtrack-qt6-wayland (this replaces it).
 RDEPEND="
+	!games-util/linuxtrack-qt6-wayland
 	dev-cpp/nlohmann_json
 	dev-libs/glib:2
 	dev-libs/libusb:1
@@ -24,7 +29,7 @@ RDEPEND="
 	dev-qt/qtbase:6[gui,network,opengl,widgets]
 	dev-qt/qttools:6[assistant]
 	media-libs/liblo
-	media-libs/opencv:=
+	media-libs/opencv:=[contrib,contribdnn]
 	virtual/opengl
 	x11-libs/libX11
 	winebridge? ( virtual/wine )
